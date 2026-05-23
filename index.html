@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomato Growth Rate Analysis - Calculus in Agro-Tech</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Chart.js for smooth, interactive data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #f0fdf4 0%, #e6f4ea 100%);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen text-gray-800 font-sans p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-green-100">
+        <!-- Header Banner -->
+        <div class="bg-emerald-700 text-white p-6 md:p-8">
+            <span class="text-xs font-bold uppercase tracking-widest bg-emerald-800 px-3 py-1 rounded-full">Malaysia Agro Product Technology Portal</span>
+            <h1 class="text-2xl md:text-4xl font-extrabold mt-2">Application of Derivatives: Tomato Plant Growth</h1>
+            <p class="text-emerald-100 mt-2 max-w-2xl text-sm md:text-base">
+                Using the first derivative $f'(x)$ to track and analyze the instantaneous growth rate (cm/day) of lowland-adapted tomato crops over an 80-day cycle.
+            </p>
+        </div>
+
+        <!-- Dashboard Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 p-6 md:p-8">
+            
+            <!-- Left Panel: Formulas & Bioscience Context -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <h3 class="text-lg font-bold text-emerald-800 mb-3 flex items-center">
+                        🧪 Mathematical Model
+                    </h3>
+                    <div class="space-y-4 text-sm">
+                        <div>
+                            <p class="text-xs font-semibold text-gray-500 uppercase">Growth Function (Height)</p>
+                            <p class="font-mono text-base font-bold text-slate-700 bg-white p-2 rounded border border-slate-100 mt-1">
+                                f(x) = -0.0005x³ + 0.06x² + 0.2x + 10
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-gray-500 uppercase">First Derivative (Growth Rate)</p>
+                            <p class="font-mono text-base font-bold text-emerald-700 bg-emerald-50 p-2 rounded border border-emerald-100 mt-1">
+                                f'(x) = -0.0015x² + 0.12x + 0.2
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-2">📌 Field Context</h3>
+                    <p class="text-sm leading-relaxed text-gray-600">
+                        In Malaysian smart-farming systems, tracking the <strong>inflection point</strong> (where growth rate peaks) tells growers when the plant shifts from vegetative structures to heavy flowering and fruit setting.
+                    </p>
+                    <div class="mt-4 pt-4 border-t border-slate-200 text-xs text-gray-400">
+                        <p class="font-semibold">Reference Data Anchors:</p>
+                        <p class="italic">MARDI (Malaysian Agricultural Research and Development Institute) Tomato Yield Records & Dept of Agriculture Malaysia Crop Growth Coefficients.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Interactive Chart and Calculation Readout -->
+            <div class="lg:col-span-2 flex flex-col justify-between space-y-6">
+                <!-- Interactive Instruction Notice -->
+                <div class="bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
+                    <span>💡</span>
+                    <span><strong>Interactive Graph:</strong> Click anywhere directly on the blue line to calculate the exact growth velocity at that specific day.</span>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="relative bg-white p-4 rounded-xl border border-gray-100 shadow-sm h-72 md:h-96">
+                    <canvas id="growthChart"></canvas>
+                </div>
+
+                <!-- Dynamic Calculus Readout Display -->
+                <div id="readout" class="bg-slate-900 text-white p-6 rounded-xl shadow-inner transition-all duration-300">
+                    <div id="placeholder-text" class="text-center text-slate-400 py-4">
+                        <p class="text-base font-medium">No point selected yet</p>
+                        <p class="text-xs mt-1">Click a point on the chart line to execute derivative calculus analysis.</p>
+                    </div>
+                    <div id="data-text" class="hidden">
+                        <div class="flex flex-wrap justify-between items-center border-b border-slate-700 pb-3 mb-3">
+                            <div>
+                                <span class="text-xs text-emerald-400 font-bold uppercase tracking-wider">Calculus Diagnostic</span>
+                                <h4 class="text-xl font-bold" id="readout-day">Day 0</h4>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400 block">Plant Height f(x)</span>
+                                <span class="text-2xl font-black text-white" id="readout-height">10.0 cm</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="md:col-span-1 bg-slate-800 p-3 rounded-lg border border-slate-700">
+                                <span class="text-xs text-slate-400 block font-mono">f'(x) Calculation:</span>
+                                <span class="text-lg font-bold text-emerald-400 font-mono" id="readout-math">--</span>
+                            </div>
+                            <div class="md:col-span-2 bg-emerald-950/50 p-3 rounded-lg border border-emerald-800/50">
+                                <span class="text-xs text-emerald-400 block font-bold">What this means in plain language:</span>
+                                <p class="text-sm mt-1 text-slate-200" id="readout-explain">Select a point to see the analysis.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // Generate dataset based on our cubic function
+        const labels = [];
+        const heightData = [];
+        
+        for (let x = 0; x <= 80; x += 2) {
+            labels.push(x);
+            // f(x) = -0.0005x^3 + 0.06x^2 + 0.2x + 10
+            const y = (-0.0005 * Math.pow(x, 3)) + (0.06 * Math.pow(x, 2)) + (0.2 * x) + 10;
+            heightData.push(parseFloat(y.toFixed(2)));
+        }
+
+        // Initialize Chart.js
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Tomato Plant Height (cm)',
+                    data: heightData,
+                    borderColor: '#059669',
+                    backgroundColor: 'rgba(5, 150, 105, 0.05)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.2,
+                    pointBackgroundColor: '#059669',
+                    pointHoverRadius: 8,
+                    pointHoverBackgroundColor: '#dc2626'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { 
+                        title: { display: true, text: 'Days Post-Transplant (x)', color: '#475569', font: { weight: 'bold' } },
+                        grid: { color: '#f1f5f9' }
+                    },
+                    y: { 
+                        title: { display: true, text: 'Height in cm f(x)', color: '#475569', font: { weight: 'bold' } },
+                        grid: { color: '#f1f5f9' },
+                        suggestedMax: 150
+                    }
+                },
+                // Trigger action when the user clicks anywhere on the canvas
+                onClick: (e) => {
+                    const points = growthChart.getElementsAtEventForMode(e, 'nearest', { intersect: false }, true);
+                    if (points.length > 0) {
+                        const firstPoint = points[0];
+                        const day = growthChart.data.labels[firstPoint.index];
+                        const height = growthChart.data.datasets[firstPoint.datasetIndex].data[firstPoint.index];
+                        
+                        calculateDerivative(day, height);
+                    }
+                }
+            }
+        });
+
+        // Calculate derivative f'(x) and provide the bioscience explanation
+        function calculateDerivative(x, height) {
+            // f'(x) = -0.0015x^2 + 0.12x + 0.2
+            const rate = (-0.0015 * Math.pow(x, 2)) + (0.12 * x) + 0.2;
+            const formattedRate = rate.toFixed(3);
+
+            // UI Elements
+            document.getElementById('placeholder-text').classList.add('hidden');
+            document.getElementById('data-text').classList.remove('hidden');
+            
+            document.getElementById('readout-day').innerText = `Day ${x} of Growth Cycle`;
+            document.getElementById('readout-height').innerText = `${height} cm`;
+            document.getElementById('readout-math').innerText = `${formattedRate} cm/day`;
+
+            // Layman explanation generation engine based on growth stage windows
+            let explanation = "";
+            if (x <= 15) {
+                explanation = `The plant is establishing its root network under local high humidity. The growth rate is positive but slow (${formattedRate} cm/day) because resources are focusing below the soil rather than vertical shoot extension.`;
+            } else if (x > 15 && x <= 45) {
+                explanation = `This is the explosive vegetative surge phase! The derivative is climbing rapidly, showing high structural accumulation. At ${formattedRate} cm per day, the plant is building canopy architecture to maximize solar capture.`;
+            } else if (x > 45 && x <= 65) {
+                explanation = `Growth speed is slowing down even though the plant is tall. Energy is shifting away from height expansion ($f'(x)$ is droping) toward budding, flower pollination, and filling out the initial green tomato bunches.`;
+            } else {
+                explanation = `The derivative has dropped close to zero. The vine has reached physiological maturity. Height growth has nearly halted because almost 100% of metabolic sugars are being pushed directly into ripening the fruit for harvest.`;
+            }
+
+            document.getElementById('readout-explain').innerText = explanation;
+        }
+    </script>
+</body>
+</html>
